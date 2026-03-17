@@ -1,0 +1,372 @@
+<!DOCTYPE html>
+<html lang="sr">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>LAŽOV - Sve u jednom</title>
+    <style>
+        * { margin: 0; padding: 0; box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+        body, html { height: 100%; width: 100%; font-family: 'Arial', sans-serif; background-color: #a43a3a; overflow-x: hidden; color: white; }
+
+        /* --- GLAVNI MENI --- */
+        #glavni-meni { display: flex; flex-direction: column; align-items: center; justify-content: space-around; height: 100%; padding: 40px 0; }
+        .mask-container { width: 180px; }
+        .mask-image { width: 100%; filter: drop-shadow(0px 10px 15px rgba(0,0,0,0.3)); }
+        .title { font-size: 70px; letter-spacing: 10px; -webkit-text-stroke: 1.5px black; font-weight: 900; }
+        .btn-ulaz { border: 4px solid white; color: white; padding: 10px 40px; font-size: 40px; cursor: pointer; text-align: center; }
+
+        /* --- IZBOR MODA --- */
+        #izbor-moda { display: none; flex-direction: column; align-items: center; height: 100%; padding-top: 20px; }
+        .nazad-container { position: absolute; top: 20px; left: 20px; display: flex; align-items: center; cursor: pointer; font-size: 25px; font-weight: bold; }
+        .izaberi-mod-text { font-size: 40px; font-weight: 900; margin-top: 120px; margin-bottom: 40px; }
+        .mod-btn { background: transparent; border: 3px solid #7a2222; color: white; font-size: 35px; font-weight: 900; padding: 10px 25px; margin: 10px 0; display: flex; align-items: center; cursor: pointer; width: 250px; justify-content: center; }
+
+        /* --- SETUP (Zajednički stilovi) --- */
+        .setup-screen { display: none; flex-direction: column; padding: 20px; align-items: center; min-height: 100%; }
+        .setup-box { background: rgba(0,0,0,0.2); border-radius: 15px; width: 95%; padding: 15px; margin-bottom: 20px; border: 1px solid rgba(255,255,255,0.1); }
+        .input-row { display: flex; align-items: center; border-bottom: 1.5px solid rgba(255,255,255,0.5); margin-bottom: 10px; padding: 5px; }
+        .input-row label { font-size: 20px; margin-right: 10px; white-space: nowrap; }
+        .player-input { background: transparent; border: none; color: white; font-size: 20px; width: 100%; outline: none; }
+        .controls-row { display: flex; width: 95%; gap: 10px; margin-bottom: 25px; }
+        .btn-small { flex: 1; background: #7a2222; border: none; color: white; padding: 12px; border-radius: 8px; font-weight: bold; font-size: 18px; }
+        .option-row { display: flex; justify-content: space-between; align-items: center; margin-bottom: 15px; width: 100%; }
+        select, input[type="number"] { background: #7a2222; border: none; color: white; padding: 8px; border-radius: 5px; font-size: 16px; outline: none; }
+        input[type="checkbox"] { transform: scale(1.5); margin-right: 10px; }
+
+        /* --- EKRAN IGRE --- */
+        #igra-ekran { display: none; flex-direction: column; align-items: center; justify-content: center; height: 100%; padding: 20px; text-align: center; }
+        .kartica { width: 280px; height: 380px; border: 6px solid white; display: flex; flex-direction: column; align-items: center; justify-content: center; font-size: 24px; font-weight: bold; margin: 20px 0; background: rgba(0,0,0,0.1); padding: 20px; overflow-wrap: break-word; }
+        #input-odgovora { width: 100%; padding: 10px; margin-top: 15px; border: 2px solid white; background: transparent; color: white; font-size: 18px; outline: none; border-radius: 5px; display: none; }
+
+        /* Ekran za kraj */
+        #kraj-ekran { display: none; flex-direction: column; align-items: center; justify-content: flex-start; height: 100%; text-align: center; padding: 40px 20px; overflow-y: auto; }
+        .lista-odgovora { width: 100%; text-align: left; margin-top: 20px; background: rgba(0,0,0,0.2); padding: 15px; border-radius: 10px; }
+        .stavka-odgovor { border-bottom: 1px solid rgba(255,255,255,0.2); padding: 10px 0; }
+        .odgovor-tekst { color: #ffdd00; font-style: italic; }
+        #glavno-pitanje-kraj { color: #ffdd00; font-weight: bold; margin-bottom: 15px; display: block; }
+    </style>
+</head>
+<body>
+
+    <div id="glavni-meni">
+        <div class="mask-container"><img src="https://i.postimg.cc/k2Twx1VH/image.png" class="mask-image"></div>
+        <h1 class="title">LAŽOV</h1>
+        <div class="btn-ulaz" onclick="prikaziSekciju('izbor-moda')">ulaz</div>
+    </div>
+
+    <div id="izbor-moda">
+        <div class="nazad-container" onclick="prikaziSekciju('glavni-meni')"><span>&lt;</span> Nazad</div>
+        <h2 class="izaberi-mod-text">Izaberi mod:</h2>
+        <div class="mod-btn" onclick="prikaziSekciju('impostor-setup')">Impostor 🎭</div>
+        <div class="mod-btn" onclick="prikaziSekciju('mafija-setup')">Mafija 🗡️</div>
+    </div>
+
+    <div id="impostor-setup" class="setup-screen">
+        <div class="nazad-container" onclick="prikaziSekciju('izbor-moda')"><span>&lt;</span> Podešavanja</div>
+        <h2 style="margin: 80px 0 20px 0;">Imena igrača</h2>
+        <div class="setup-box" id="lista-igraca-imp"></div>
+        <div class="controls-row">
+            <button class="btn-small" onclick="dodajIgraca('imp')">+ Dodaj</button>
+            <button class="btn-small" onclick="ukloniIgraca('imp')">- Ukloni</button>
+        </div>
+        <h2>Opcije</h2>
+        <div class="setup-box">
+            <div class="option-row">
+                <span>Broj lažova:</span>
+                <input type="number" id="br-lazova" value="1" min="1">
+            </div>
+            <div class="option-row">
+                <span>Način igre:</span>
+                <select id="tip-igre">
+                    <option value="reči">Igra reči</option>
+                    <option value="pitanja">Igra pitanja</option>
+                </select>
+            </div>
+        </div>
+        <div class="btn-ulaz" style="width: 95%;" onclick="pokreniIgru()">ZAPOČNI IGRU</div>
+    </div>
+
+    <div id="mafija-setup" class="setup-screen">
+        <div class="nazad-container" onclick="prikaziSekciju('izbor-moda')"><span>&lt;</span> Podešavanja</div>
+        <h2 style="margin: 80px 0 10px 0;">Imena (min 7)</h2>
+        <div class="setup-box" id="lista-igraca-maf"></div>
+        <div class="controls-row">
+            <button class="btn-small" onclick="dodajIgraca('maf')">+ Dodaj</button>
+            <button class="btn-small" onclick="ukloniIgraca('maf')">- Ukloni</button>
+        </div>
+        <h2>Postavke</h2>
+        <div class="setup-box">
+            <div class="option-row">
+                <span>Broj mafije:</span>
+                <select id="maf-broj">
+                    <option value="1">1 Mafija</option>
+                    <option value="2">2 Mafije</option>
+                </select>
+            </div>
+            <div class="option-row">
+                <span>Uloga Dame:</span>
+                <input type="checkbox" id="maf-dama">
+            </div>
+        </div>
+        <div class="btn-ulaz" style="width: 95%;" onclick="pokreniMafiju()">ZAPOČNI MAFIJU</div>
+    </div>
+
+    <div id="igra-ekran">
+        <h1 id="ime-igraca" style="font-size: 45px;">Igrač 1</h1>
+        <div class="kartica" id="glavna-kartica" onclick="otkrijUlogu()">
+            <div id="kartica-tekst">Klikni da vidiš ulogu</div>
+            <input type="text" id="input-odgovora" placeholder="Tvoj odgovor...">
+        </div>
+        <div id="sledeci-btn" class="btn-ulaz" style="display:none; font-size: 25px; margin-top: 10px;" onclick="sledeciIgrac()">SLEDEĆI</div>
+        <div id="zavrsi-btn" class="btn-ulaz" style="display:none; font-size: 25px; margin-top: 10px;" onclick="zavrsiSve()">ZAVRŠI</div>
+    </div>
+
+    <div id="kraj-ekran">
+        <h1 id="naslov-kraj" style="font-size: 35px; margin-bottom: 10px;">SVI SU VIDELI!</h1>
+        <div id="sekcija-starter">
+            <p id="tekst-ispod-naslova">Igru započinje:</p>
+            <h2 id="starter-ime" style="font-size: 45px; color: gold; margin-bottom: 20px;">-</h2>
+        </div>
+        
+        <div id="odgovori-kontejner" class="lista-odgovora" style="display:none;">
+            <div id="glavno-pitanje-kraj"></div>
+            <h3 id="podnaslov-lista">Odgovori igrača:</h3>
+            <div id="lista-svih-odgovora"></div>
+        </div>
+
+        <div class="btn-ulaz" style="margin-top: 20px;" id="otkrij-btn-konacni" onclick="konacnoOtkrivanje()">OTKRIJ LAŽOVA</div>
+        <div class="btn-ulaz" style="margin-top: 20px; display:none;" id="mafija-kraj-btn" onclick="prikaziSveUlogeMafije()">POKAŽI ULOGE</div>
+        <div class="btn-ulaz" style="margin-top: 20px; display:none;" id="nazad-u-meni-btn" onclick="prikaziSekciju('glavni-meni')">NAZAD U MENI</div>
+    </div>
+
+    <script>
+        let igraci = ["", "", ""];
+        let igraciMaf = ["", "", "", "", "", "", ""];
+        let uloge = [];
+        let odgovori = [];
+        let index = 0;
+        let otkriveno = false;
+        let trenutniMod = ""; 
+        let trenutniTip = "reči";
+        let trenutnaRec = "";
+        let trenutniHint = "";
+        let parPitanja = { g: "", l: "" };
+
+        // ... (Baze podataka ostaju iste kao u originalu)
+        const bazaReci = [ ["Pica", "Italija"], ["Lopta", "Turnir"], ["Sunce", "Sjenilo"], ["Knjiga", "Police"], ["Klavir", "Fingering"], ["Vuk", "Noć"], ["Planina", "Pjenusavi vrh"], ["Avion", "Poletiste"], ["Sat", "Kvarc"], ["Kuca", "Temperatura"], ["Mesec", "Oluja"], ["Riba", "Akvarijum"], ["Kafe", "Jutro"], ["Muzika", "Takt"], ["Bicikl", "Kocnica"], ["Kompjuter", "Kuler"], ["Telefon", "Notifikacija"], ["Cokolada", "Slatko"], ["Automobil", "Guma"], ["Reka", "Most"], ["Lampa", "Zarica"], ["Ptica", "Gnezdo"], ["Slika", "Galerija"], ["Snovi", "Jastuk"], ["Oblak", "Sunce"], ["Vrt", "Lopata"], ["Mesec", "Plima"], ["Cizma", "Sneg"], ["Pesma", "Ritm"], ["Ključ", "Sef"], ["List", "Jesen"], ["Ruka", "Nokti"], ["Zvezda", "Kosmos"], ["Vrata", "Ključ"], ["Slatkis", "Torba"], ["Raketa", "Lansirna rampa"], ["Slika", "Boja"], ["Suma", "Tisina"], ["Most", "Reka"], ["Mleko", "Kafa"], ["Leptir", "Cvet"], ["Kisa", "Lopta"], ["Vatrogasac", "Hitno"], ["Pesak", "Obala"], ["Planeta", "Orbita"], ["Knjizara", "Police"], ["Rucak", "Tarela"], ["Casopis", "Novosti"], ["Slika", "Slikanje"], ["Soba", "Namestaj"], ["Leptir", "Metamorfoza"], ["Ljubav", "Pismo"], ["Crvena", "Vino"], ["Koka-kola", "Oglas"], ["Strip", "Superheroj"], ["Robot", "Cip"], ["Okean", "Plima"], ["Motocikl", "Brzina"], ["Balet", "Plesanje"], ["Caj", "Limun"], ["Mikrofon", "Nastup"], ["Rok", "Gitara"], ["Tenis", "Mreza"], ["Kosarka", "Penal"], ["Kamion", "Trziste"], ["Ljudsko oko", "Pamet"], ["Magnet", "Metal"], ["Ves", "Masina"], ["Kapa", "Zima"], ["Obuca", "Setnja"], ["Film", "Projektor"], ["Kamera", "Zumiranje"], ["Suncobran", "Plaza"], ["Sah", "Tabla"], ["Jabuka", "Sadnica"], ["Pesak", "Peskovnik"], ["Restoran", "Menu"], ["Cokolado", "Pakovanje"], ["Most", "Saobracaj"], ["Van", "Kamper"], ["Sport", "Trening"], ["Putovanje", "Ranica"], ["Planeta", "Satelit"], ["Avion", "Navigacija"], ["Lav", "Afrika"], ["Macka", "Krzno"], ["Pas", "Setanje"], ["Papagaj", "Imitiranje"], ["Zmija", "Otrov"], ["Riba", "Skrge"], ["Slon", "Slonovaca"], ["Kit", "Dubina"], ["Pingvin", "Antarktik"], ["Koala", "Eukaliptus"], ["Majmun", "Drvo"], ["Zirafa", "Visina"], ["Lisica", "Lov"], ["Veverica", "Orah"], ["Jez", "Igli"], ["Buba", "List"], ["Napoleon", "Francuska"], ["Ajnstajn", "Teorija"], ["Sakespeare", "Drama"], ["Mocart", "Simfonija"], ["Betoven", "Sonata"], ["Leonardo", "Mona Liza"], ["Gandi", "Mir"], ["Nelson", "Aparthejd"], ["Marko Polo", "Istrazivanje"], ["Kleopatra", "Nil"], ["Čarli Čaplin", "Film"], ["Edison", "Lampa"], ["Tesla", "Struja"], ["Galileo", "Teleskop"], ["Kipling", "Jungla"], ["Dostojevski", "Knjiga"], ["Niche", "Filozofija"], ["Kopernik", "Suncev sistem"], ["Cezar", "Rim"], ["Hitler", "Drugi svetski rat"], ["Ce Gevara", "Revolucija"], ["Martin Luter", "Protestant"], ["Majka Tereza", "Kalkuta"], ["Džordž Vašington", "Amerika"], ["Abraham Linkoln", "Gradjanski rat"], ["Barak Obama", "Bela kuca"], ["Bil Gejts", "Softver"], ["Stiv Džobs", "Apple"], ["Mark Cukerberg", "Fejsbuk"], ["Opra", "TV"], ["Lavirint", "Put"], ["Tunel", "Tama"], ["Katastrofa", "Alarm"], ["Svetlost", "Refleksija"], ["Senka", "Oblik"], ["Ogledalo", "Refleksija"], ["Vrata", "Skriveno"], ["Ključ", "Zagonetka"], ["Tajna", "Dnevnik"], ["Pismo", "Pecat"], ["Skretanje", "Putanja"], ["Korak", "Ples"], ["Scena", "Pozoriste"], ["Rec", "Znacenje"], ["Simbol", "Ideja"], ["Mit", "Legenda"], ["Heroj", "Avantura"], ["Cudoviste", "Price"], ["Trol", "Most"], ["Vila", "Suma"], ["Raketa", "Misija"], ["Satelit", "Orbita"], ["Meteor", "Sijalo"], ["Asteroid", "Kosmos"], ["Planeta", "Gravitacija"], ["Sunce", "Solarni"], ["Mesec", "Plovidba"], ["Zvezda", "Nebo"], ["Kometa", "Rep"], ["Galaksija", "Spirala"], ["Crna rupa", "Gravitacija"], ["Nebula", "Maglina"], ["Kvant", "Fizika"], ["Energija", "Transformacija"], ["Elektron", "Pozitron"], ["Molekul", "Hemija"], ["Atom", "Nukleus"], ["Radijacija", "Zracenje"], ["Spin", "Cestice"], ["Foto", "Energija"], ["Leto", "Vrucina"], ["Zima", "Sneg"], ["Prolece", "Cvetovi"], ["Jesen", "Listopad"], ["Oluja", "Vetar"], ["Pljusak", "Grmljavina"], ["Vodopad", "Stena"], ["Reka", "Plivanje"], ["Jezero", "Camac"], ["Ostrvo", "Pesak"], ["Pustinja", "Toplota"], ["Planina", "Penjanje"], ["Fjord", "Led"], ["Pecina", "Mrak"], ["Kanjon", "Stena"], ["Vulkan", "Lava"], ["Gejzer", "Voda"], ["Lava", "Struja"], ["Suncev zalazak", "Boje"], ["Meseceva svetlost", "Tisina"], ["Fudbal", "Gol"], ["Kosarka", "Pasi"], ["Tenis", "Raketa"], ["Odbojka", "Mreza"], ["Plivanje", "Bazen"], ["Trcanje", "Trka"], ["Jahanje", "Konj"], ["Skijanje", "Planina"], ["Ples", "Ritam"], ["Joga", "Disanje"] ];
+        const bazaPitanja = [ ["Za koliko para bi otišao u smiješan kostim u školu?", "Za koliko para bi pjevao pjesmu koju ne voliš?"], ["Gdje bi bio da te niko ne vidi?", "Gdje bi išao da budeš sam na dan?"], ["Koliko dana bi proveo bez telefona?", "Koliko sati bi izdržao bez interneta?"], ["Kad bi mogao preskočiti jedan predmet u školi, koji bi bio?", "Kad bi mogao ponoviti najbolji dan, koji?"], ["S koliko osoba bi podijelio svoju omiljenu hranu?", "S kim iz društva bi podijelio izazov?"], ["Ko iz društva bi bio najluđi u igri blefa?", "Ko iz društva bi bio najpametniji?"], ["Za koliko para bi priznao glupu tajnu?", "Za koliko para bi slagao da si bolji nego što jesi?"], ["Gdje bi se sakrio od svih 10 minuta?", "Gdje bi pobjegao kad te svi traže?"], ["Koliko sati bi proveo u mračnoj sobi?", "Koliko dana u šumi bez ljudi?"], ["S kim iz društva bi išao u avanturu?", "S kim bi dijelio najluđu šalu?"], ["Za koliko para bi probao ekstremni sport?", "Za koliko para bi skočio u ledenu vodu?"], ["Gdje bi otišao na tajni vikend?", "Gdje bi proveo dan bez pravila?"], ["Koliko bi dana proveo u pustinji?", "Koliko sati bi bio sam u planini?"], ["Kad bi mogao biti životinja, koja bi bila?", "Kad bi mogao imati supermoć, koja?"], ["S koliko ljudi bi podijelio nagradu?", "S kim iz društva bi podijelio pobjedu?"], ["Ko iz društva bi bio najhrabriji?", "Ko iz društva bi bio najlukaviji?"], ["Za koliko para bi izveo smiješan prizor pred učionicom?", "Za koliko para bi plesao pred strancima?"], ["Gdje bi sakrio dnevnik?", "Gdje bi sakrio mobitel?"], ["Koliko bi sati dnevno igrao igru koju ne voliš?", "Koliko dana bi pokušavao nešto što mrziš?"], ["S kim bi se natjecao u igri koju svi mrze?", "S kim iz društva bi se smijao najviše?"], ["Za koliko para bi pojeo hranu koju ne voliš?", "Za koliko para bi popio čudni napitak?"], ["Gdje bi otišao da te svi misle da si negdje drugdje?", "Gdje bi se stvarno sakrio?"], ["Koliko bi dana proveo bez društva?", "Koliko sati bi proveo sam kod kuće?"], ["Kad bi mogao promijeniti prošli vikend, što bi učinio?", "Kad bi mogao ponoviti dan iz snova, koji?"], ["S koliko prijatelja bi išao u noćnu avanturu?", "S kim iz društva bi dijelio tajni izazov?"], ["Ko iz društva bi prvi odustao u izazovu?", "Ko bi bio najlukaviji u igri blefa?"], ["Za koliko para bi napravio glup prizor pred prijateljima?", "Za koliko para bi plesao smiješno pred svima?"], ["Gdje bi sakrio nešto vrijedno?", "Gdje bi sakrio svoju omiljenu stvar?"], ["Koliko bi dana proveo bez društva?", "Koliko sati bi proveo sam u sobi?"], ["S kim iz društva bi se najviše smijao?", "S kim bi igrao izazov koji mrziš?"], ["Koja je tvoja omiljena hrana?", "Koju hranu bi probao iz znatiželje?"], ["Koja je tvoja omiljena boja?", "Koju boju nikad ne bi nosio?"], ["Koja je tvoja omiljena muzika?", "Koju muziku ne podnosiš?"], ["Koje godine bi volio ponovo proživjeti?", "U kojem rasponu godina bi bio najsretniji?"], ["S koliko godina si prvi put nešto naučio što pamtiš?", "S koliko godina bi se opet upisao u školu?"], ["S kim iz društva bi otišao na zabavu?", "S kim bi se natjecao u izazovu?"], ["Ko iz društva je najluđi?", "Ko iz društva bi bio najpametniji u igri blefa?"], ["Za koliko para bi priznao omiljeni film?", "Za koliko para bi slagao da ti se nešto sviđa?"], ["Gdje bi želio živjeti godinu dana?", "Gdje bi proveo vikend iz snova?"], ["Koliko bi sati dnevno radio nešto što mrziš?", "Koliko dana bi pokušavao izazov koji ti je neugodan?"], ["Za koliko para bi pojeo nešto odvratno?", "Za koliko para bi popio smrdljivi napitak?"], ["Gdje bi volio biti sada?", "Gdje bi otišao na tajni izlet?"], ["Koliko bi dana proveo u napuštenoj kući?", "Koliko bi sati ostao u mračnoj sobi?"], ["Kad bi mogao promijeniti dan, koji bi odabrao?", "Kad bi mogao preskočiti sat, koji?"], ["S koliko ljudi bi išao na otok?", "S kim iz društva bi otišao na tajni put?"], ["Ko iz društva bi trebao nositi klaunski kostim?", "Ko iz društva bi trebao pjevati pred svima?"], ["Za koliko para bi pjevao pjesmu koju mrziš?", "Za koliko para bi plesao smiješno u centru grada?"], ["Gdje bi se sakrio da te traže?", "Gdje bi otišao da svi misle da si nestao?"], ["Koliko bi vremena proveo bez telefona?", "Koliko bi sati preživio u tišini?"], ["S kim iz društva bi podijelio tajnu koju ne bi smio?", "S kim bi blefirao u igri?"], ["Za koliko para bi priznao smiješnu laž o sebi?", "Za koliko para bi slagao da si poznat?"], ["Gdje bi išao na noćnu avanturu?", "Gdje bi otišao kad nema pravila?"], ["Koliko bi dana proveo u kući bez interneta?", "Koliko sati bi izdržao bez društva?"], ["Kad bi bio životinja, koja bi bila?", "Kad bi mogao birati moć, koja?"], ["S koliko osoba bi podijelio obrok u čudnoj situaciji?", "S kim iz društva bi išao u izazov?"], ["Ko iz društva bi bio najčudniji u kostimu?", "Ko iz društva bi najviše prevario u igri?"], ["Za koliko para bi napravio glup prizor pred strancima?", "Za koliko para bi snimio smiješan video?"], ["Gdje bi sakrio nešto vrijedno?", "Gdje bi sakrio tajnu?"], ["Koliko bi dana proveo u šumi sam?", "Koliko sati bi izdržao na plaži bez ljudi?"], ["S kim bi išao u izazov koji svi mrze?", "S kim iz društva bi se natjecao u neugodnom zadatku?"], ["Za koliko para bi obukao glupu uniformu?", "Za koliko para bi nosio smiješan šešir cijeli dan?"], ["Gdje bi išao da pobjeđuješ u igri blefa?", "Gdje bi se skrivao od svih?"], ["Koliko bi dana proveo u podrumu?", "Koliko sati u mraku?"], ["Kad bi mogao biti nevidljiv, kad bi to bio?", "Kad bi mogao promijeniti događaj, koji?"], ["S koliko osoba bi podijelio čudnu tajnu?", "S kim iz društva bi napravio tajnu šalu?"], ["Ko iz društva bi prvi pao u izazovu?", "Ko bi bio najlukaviji?"], ["Za koliko para bi pojeo najčudniju hranu?", "Za koliko para bi popio najgori napitak?"], ["Gdje bi išao ako bi morao iznenada pobjeći?", "Gdje bi sakrio stvari da ih niko ne nađe?"], ["Koliko bi sati proveo u sobi punoj paukova?", "Koliko bi dana proveo u tišini?"], ["S kim bi igrao igru koja svi mrze?", "S kim iz društva bi se najviše smijao?"], ["Za koliko para bi učestvovao u javnoj šali?", "Za koliko para bi izvodio smiješan ples?"], ["Gdje bi išao da te niko ne vidi?", "Gdje bi otišao da budeš sam?"], ["Koliko bi sati proveo u nepoznatom gradu sam?", "Koliko dana na putovanju bez planova?"], ["Kad bi mogao promijeniti prošli vikend, šta bi učinio?", "Kad bi mogao ponoviti najluđi dan, koji?"], ["S koliko prijatelja bi išao u noćnu avanturu?", "S kim iz društva bi podijelio opasnu šalu?"], ["Ko iz društva bi bio najbolji u blefu?", "Ko iz društva bi prvi odustao?"], ["Za koliko para bi pjevao pjesmu pred učionicom?", "Za koliko para bi plesao pred strancima?"], ["Gdje bi sakrio dnevnik?", "Gdje bi sakrio svoj mobitel?"], ["Koliko bi sati bio u tišini?", "Koliko dana bez razgovora?"], ["S kim bi igrao igru koja te plaši?", "S kim iz društva bi preuzeo rizik?"], ["Koja je tvoja omiljena hrana?", "Koju hranu bi probao iz čiste znatiželje?"], ["Koja je tvoja omiljena boja?", "Koju boju nikad ne bi nosio?"], ["Koja je tvoja omiljena muzika?", "Koju muziku ne podnosiš?"], ["Koje godine bi volio biti ponovo?", "U kojem rasponu godina bi proveo savršeni dan?"], ["S koliko godina si prvi put nešto naučio što pamtiš?", "S koliko godina bi ponovo išao u školu?"], ["S kim iz društva bi otišao na zabavu?", "S kim bi se natjecao u izazovu?"], ["Ko iz društva je najluđi?", "Ko iz društva bi bio najpametniji u igri blefa?"], ["Za koliko para bi priznao omiljeni film?", "Za koliko para bi slagao da ti se nešto sviđa?"], ["Gdje bi želio živjeti godinu dana?", "Gdje bi proveo vikend iz snova?"], ["Koliko bi sati dnevno igrao igru koju mrziš?", "Koliko dana bi pokušavao nešto što ne voliš?"], ["Za koliko para bi pojeo čudnu hranu pred svima?", "Za koliko para bi pio nešto što smrdi?"], ["Gdje bi otišao da svi misle da si negdje drugdje?", "Gdje bi se stvarno sakrio?"], ["Koliko bi dana bio u šumi sam?", "Koliko sati bi bio u sobi bez prozora?"], ["Kad bi mogao promijeniti prošlu godinu, šta bi učinio?", "Kad bi mogao preskočiti dan, koji bi bio?"], ["S koliko ljudi bi podijelio nagradu?", "S kim iz društva bi se natjecao u izazovu?"], ["Ko iz društva bi prvi odustao od izazova?", "Ko bi bio najlukaviji blefer?"], ["Za koliko para bi napravio glup prizor pred prijateljima?", "Za koliko para bi izveo smiješan ples pred svima?"], ["Gdje bi sakrio nešto važno?", "Gdje bi sakrio svoje osjećaje?"], ["Koliko bi dana proveo bez društva?", "Koliko sati bi proveo sam kod kuće?"], ["S kim iz društva bi se najviše smijao?", "S kim bi igrao igru koju mrziš?"] ];
+
+        function prikaziSekciju(id) {
+            document.querySelectorAll('body > div').forEach(div => div.style.display = 'none');
+            document.getElementById(id).style.display = 'flex';
+            if(id === 'impostor-setup') osveziListuIgraca('imp');
+            if(id === 'mafija-setup') osveziListuIgraca('maf');
+            if(id === 'kraj-ekran') prikaziListuOdgovora();
+        }
+
+        function osveziListuIgraca(tip) {
+            const kontejner = document.getElementById(tip === 'imp' ? 'lista-igraca-imp' : 'lista-igraca-maf');
+            const lista = tip === 'imp' ? igraci : igraciMaf;
+            kontejner.innerHTML = '';
+            lista.forEach((ime, i) => {
+                kontejner.innerHTML += `
+                    <div class="input-row">
+                        <label>${i+1}.</label>
+                        <input type="text" class="player-input" placeholder="Ime..." value="${ime}" oninput="${tip === 'imp' ? 'igraci' : 'igraciMaf'}[${i}] = this.value">
+                    </div>`;
+            });
+        }
+
+        function dodajIgraca(tip) {
+            if(tip === 'imp') igraci.push(""); else igraciMaf.push("");
+            osveziListuIgraca(tip);
+        }
+
+        function ukloniIgraca(tip) {
+            let lista = tip === 'imp' ? igraci : igraciMaf;
+            let min = tip === 'imp' ? 3 : 7;
+            if(lista.length > min) { lista.pop(); osveziListuIgraca(tip); }
+        }
+
+        function pokreniIgru() {
+            trenutniMod = "imp";
+            let brL = parseInt(document.getElementById('br-lazova').value);
+            if (brL >= igraci.length) { alert("Previše lažova!"); return; }
+            index = 0;
+            odgovori = new Array(igraci.length).fill("/");
+            trenutniTip = document.getElementById('tip-igre').value;
+
+            if(trenutniTip === "reči") {
+                let rIndex = Math.floor(Math.random() * bazaReci.length);
+                trenutnaRec = bazaReci[rIndex][0];
+                trenutniHint = bazaReci[rIndex][1];
+            } else {
+                let pIndex = Math.floor(Math.random() * bazaPitanja.length);
+                parPitanja.g = bazaPitanja[pIndex][0];
+                parPitanja.l = bazaPitanja[pIndex][1];
+            }
+
+            uloge = new Array(igraci.length).fill("NORMALAN");
+            let postavljenih = 0;
+            while(postavljenih < brL) {
+                let r = Math.floor(Math.random() * igraci.length);
+                if(uloge[r] === "NORMALAN") { uloge[r] = "LAŽOV"; postavljenih++; }
+            }
+            prikaziSekciju('igra-ekran');
+            resetujKarticu();
+        }
+
+        function pokreniMafiju() {
+            trenutniMod = "maf";
+            parPitanja = { g: "", l: "" }; 
+            
+            let listaUloga = ["Narator🎙️", "Doktor 💊", "Policajac 🚓"];
+            let brMaf = parseInt(document.getElementById('maf-broj').value);
+            for(let i=0; i<brMaf; i++) listaUloga.push("Mafija 🗡️");
+            if(document.getElementById('maf-dama').checked) listaUloga.push("Dama 💃🏻");
+            
+            while(listaUloga.length < igraciMaf.length) {
+                listaUloga.push("Gradjanin 👨🏻👩🏻");
+            }
+
+            uloge = listaUloga.sort(() => Math.random() - 0.5);
+            index = 0;
+            prikaziSekciju('igra-ekran');
+            resetujKarticu();
+        }
+
+        function resetujKarticu() {
+            otkriveno = false;
+            let lista = trenutniMod === "imp" ? igraci : igraciMaf;
+            let stvarnoIme = lista[index] || "Igrač " + (index + 1);
+            document.getElementById('ime-igraca').innerText = stvarnoIme;
+            document.getElementById('kartica-tekst').innerText = "Klikni da vidiš ulogu";
+            document.getElementById('glavna-kartica').style.color = "white";
+            document.getElementById('input-odgovora').style.display = 'none';
+            document.getElementById('input-odgovora').value = '';
+            document.getElementById('sledeci-btn').style.display = 'none';
+            document.getElementById('zavrsi-btn').style.display = 'none';
+        }
+
+        function otkrijUlogu() {
+            if(otkriveno) return;
+            const t = document.getElementById('kartica-tekst');
+            const inp = document.getElementById('input-odgovora');
+            const kartica = document.getElementById('glavna-kartica');
+            
+            if(trenutniMod === "imp") {
+                if(uloge[index] === "LAŽOV") {
+                    if(trenutniTip === "reči") {
+                        // Crvena boja samo u igri reči jer niko drugi ne vidi ekran
+                        kartica.style.color = "#ff4444";
+                        t.innerText = "TI SI LAŽOV!\n\nHint: " + trenutniHint;
+                    } else {
+                        // Beli tekst u igri pitanja da ne oda lažova dok kuca odgovor
+                        kartica.style.color = "white";
+                        t.innerText = "PITANJE ZA TEBE:\n\n" + parPitanja.l;
+                    }
+                } else {
+                    kartica.style.color = "white";
+                    t.innerText = (trenutniTip === "reči") ? "REČ JE:\n\n" + trenutnaRec : "PITANJE:\n\n" + parPitanja.g;
+                }
+                if(trenutniTip === "pitanja") inp.style.display = 'block';
+            } else {
+                t.innerText = "Tvoja uloga je:\n\n" + uloge[index];
+                if(uloge[index].includes("Mafija")) kartica.style.color = "#ff4444";
+            }
+            
+            otkriveno = true;
+            let lista = trenutniMod === "imp" ? igraci : igraciMaf;
+            if(index < lista.length - 1) document.getElementById('sledeci-btn').style.display = 'block';
+            else document.getElementById('zavrsi-btn').style.display = 'block';
+        }
+
+        function sledeciIgrac() {
+            if(trenutniMod === "imp" && trenutniTip === "pitanja") {
+                odgovori[index] = document.getElementById('input-odgovora').value || "Nema odgovora";
+            }
+            index++; 
+            resetujKarticu();
+        }
+
+        function zavrsiSve() {
+            if(trenutniMod === "imp" && trenutniTip === "pitanja") {
+                odgovori[index] = document.getElementById('input-odgovora').value || "Nema odgovora";
+            }
+            prikaziSekciju('kraj-ekran');
+        }
+
+        function prikaziListuOdgovora() {
+            const kont = document.getElementById('odgovori-kontejner');
+            const listaSve = document.getElementById('lista-svih-odgovora');
+            const pitanjeKraj = document.getElementById('glavno-pitanje-kraj');
+            const starterSekcija = document.getElementById('sekcija-starter');
+            const naslov = document.getElementById('naslov-kraj');
+            const tekstIspod = document.getElementById('tekst-ispod-naslova');
+            const otkrijBtn = document.getElementById('otkrij-btn-konacni');
+            const mafKrajBtn = document.getElementById('mafija-kraj-btn');
+            const nazadMeniBtn = document.getElementById('nazad-u-meni-btn');
+
+            otkrijBtn.style.display = "none";
+            mafKrajBtn.style.display = "none";
+            nazadMeniBtn.style.display = "none";
+            starterSekcija.style.display = "none";
+            kont.style.display = "none";
+            pitanjeKraj.innerText = ""; 
+
+            if(trenutniMod === "imp") {
+                naslov.innerText = "SVI SU VIDELI!";
+                tekstIspod.innerText = "Igru započinje:";
+                starterSekcija.style.display = "block";
+                otkrijBtn.style.display = "block";
+                
+                let r = Math.floor(Math.random() * igraci.length);
+                document.getElementById('starter-ime').innerText = igraci[r] || "Igrač " + (r + 1);
+
+                if(trenutniTip === "pitanja") {
+                    kont.style.display = 'block';
+                    pitanjeKraj.innerText = "PITANJE PRAVIH IGRAČA: " + parPitanja.g;
+                    listaSve.innerHTML = '';
+                    igraci.forEach((ime, i) => {
+                        listaSve.innerHTML += `<div class="stavka-odgovor"><b>${ime || 'Igrač '+ (i+1)}:</b> <span class="odgovor-tekst">${odgovori[i]}</span></div>`;
+                    });
+                }
+            } else {
+                naslov.innerText = "IGRA POČINJE!";
+                tekstIspod.innerText = "Narator je:";
+                starterSekcija.style.display = "block";
+                mafKrajBtn.style.display = "block";
+                
+                let naratorIndex = uloge.findIndex(u => u.includes("Narator"));
+                document.getElementById('starter-ime').innerText = igraciMaf[naratorIndex] || "Igrač " + (naratorIndex + 1);
+            }
+        }
+
+        function prikaziSveUlogeMafije() {
+            const kont = document.getElementById('odgovori-kontejner');
+            const listaSve = document.getElementById('lista-svih-odgovora');
+            const podnaslov = document.getElementById('podnaslov-lista');
+            
+            document.getElementById('mafija-kraj-btn').style.display = "none";
+            document.getElementById('nazad-u-meni-btn').style.display = "block";
+            
+            kont.style.display = "block";
+            podnaslov.innerText = "Spisak svih uloga:";
+            listaSve.innerHTML = '';
+            igraciMaf.forEach((ime, i) => {
+                listaSve.innerHTML += `<div class="stavka-odgovor"><b>${ime || 'Igrač '+ (i+1)}:</b> <span class="odgovor-tekst">${uloge[i]}</span></div>`;
+            });
+        }
+
+        function konacnoOtkrivanje() {
+            let lazoviImena = [];
+            uloge.forEach((u, i) => {
+                if(u === "LAŽOV") lazoviImena.push(igraci[i] || "Igrač " + (i + 1));
+            });
+            let info = (trenutniTip === "reči") ? "REČ JE BILA: " + trenutnaRec : "PITANJE IMPOSTORA: " + parPitanja.l + "\n\n(Pitanje pravih: " + parPitanja.g + ")";
+            alert("LAŽOV(I): " + lazoviImena.join(", ") + "\n\n" + info);
+            prikaziSekciju('glavni-meni');
+        }
+    </script>
+</body>
+</html>
